@@ -81,6 +81,34 @@ For `api` extensions, `main` must be the file the host actually loads. TypeScrip
 
 Use `contributes` for declarative features that the app can register from the manifest.
 
+### `contributes.themes`
+
+Declares color themes that appear alongside the app's built-in themes. Theme contributions extend the host app's built-in light/dark token sets, so you usually only need to override the variables you want to change.
+
+| Field | Description |
+|-------|-------------|
+| `id` | Unique theme identifier within the extension, using lowercase letters, numbers, and hyphens |
+| `title` | Display title |
+| `description` | Optional help text |
+| `baseTheme` | Built-in token set to extend: `light` or `dark` |
+| `variables` | CSS custom properties keyed by variable name |
+
+Color variable values should use HSL channel values without the `hsl()` function, for example `"230 20% 10%"`, not `"hsl(230 20% 10%)"`.
+
+```json
+"themes": [
+  {
+    "id": "midnight",
+    "title": "Midnight",
+    "baseTheme": "dark",
+    "variables": {
+      "--background": "230 20% 10%",
+      "--primary": "200 80% 60%"
+    }
+  }
+]
+```
+
 ### `contributes.commands`
 
 Declares commands that appear in extension metadata and can be surfaced by the app.
