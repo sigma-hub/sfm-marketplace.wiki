@@ -5,16 +5,16 @@ To list your extension in the Sigma File Manager marketplace, add it to the offi
 ## Prerequisites
 
 1. Public GitHub repository
-2. Valid `package.json` in repository root (including a working **`main`** entry—usually built output such as `dist/index.js`; see [Getting Started](Getting-Started))
-3. At least one release tag (e.g., `v1.0.0`) whose tree contains everything the extension needs at runtime (including **`dist/`** if your entry points there)
+2. Valid `package.json` in repository root, including a working **`main`** entry when the extension runs code. Theme-only API extensions can omit `main`; see [Getting Started](Getting-Started)
+3. At least one release tag (e.g., `v1.0.0`) whose tree contains everything the extension needs at runtime, including **`dist/`** if your entry points there
 4. README with usage instructions
 
 ## Release readiness
 
 Complete the steps below before opening a marketplace pull request.
 
-1. Finish [Getting Started](Getting-Started) through local testing: `package.json` metadata is final (`id`, `name`, `publisher`, `repository`, `categories`, `tags`, `permissions`, `engines`), template starter IDs are removed from `package.json` and `src/index.ts`, `locales/en.json` matches your UI, and `main` points to a built file that exists (usually `dist/index.js`).
-2. Commit the built runtime files your extension needs, usually `dist/`.
+1. Finish [Getting Started](Getting-Started) through local testing: `package.json` metadata is final (`id`, `name`, `publisher`, `repository`, `categories`, `tags`, `permissions`, `engines`), template starter IDs are removed from `package.json` and source files, locales match your UI, and `main` points to a built file that exists when the extension runs code.
+2. Commit the built runtime files your extension needs, usually `dist/` for code-based extensions.
 3. Do not publish `node_modules` (keep it out of the tagged tree users install from).
 4. Create a Git tag such as `v1.0.0` whose tree contains everything the extension needs at runtime.
 
@@ -101,7 +101,7 @@ Tag-based installs use a Git archive. The host does not run `npm install` or `np
 To release a new version of an already-listed extension:
 
 1. Bump `version` in your extension `package.json` (for example `1.0.0` to `1.1.0`).
-2. Rebuild (`npm run build`) and commit the updated `dist/` output.
+2. If the extension runs code, rebuild (`npm run build`) and commit the updated `dist/` output.
 3. Create a new Git tag matching the version (for example `v1.1.0`).
 4. Push the tag to GitHub.
 5. If your marketplace entry uses `releaseMetadata`, add a new key for the version with the SHA-256 of the new release ZIP:

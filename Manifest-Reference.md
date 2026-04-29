@@ -12,11 +12,11 @@ Each extension must include a `package.json` manifest in the repository root.
 | `repository` | Public GitHub repository URL |
 | `license` | SPDX license identifier |
 | `extensionType` | `api`, `iframe`, or `webview` |
-| `main` | Entry module the host loads (for `api` extensions, often `dist/index.js`; see [Getting Started](Getting-Started)) |
+| `main` | Runtime entry module. Required for `iframe`/`webview` extensions and `api` extensions that run code; theme-only `api` extensions can omit it |
 | `permissions` | Permissions required by the extension |
 | `engines` | Supported Sigma File Manager version range |
 
-API extensions must also set `"type": "module"` so the host can load them as ESM. This is a standard npm field, not validated by the manifest schema, but omitting it will cause runtime failures.
+API extensions that run code must also set `"type": "module"` so the host can load them as ESM. This is a standard npm field, not validated by the manifest schema, but omitting it will cause runtime failures.
 
 ## Common Optional Fields
 
@@ -71,11 +71,11 @@ These files ship with the extension, so their size affects every install and upd
 
 | Type | Description | Entry point (`main`) |
 |------|-------------|------------------------|
-| `api` | ESM module with full `sigma` API access | Usually **`dist/index.js`** (or your compiled bundle); set **`"type": "module"`** in `package.json` |
+| `api` | ESM module with full `sigma` API access, or manifest-only static contributions | Usually **`dist/index.js`** for extensions that run code; optional for theme-only extensions |
 | `iframe` | Sandboxed iframe integration | `index.html` |
 | `webview` | Separate Tauri window integration | `index.html` |
 
-For `api` extensions, `main` must be the file the host actually loads. TypeScript projects compile **`src/`** to **`dist/`** and commit build output so tag-based installs work without running `npm run build` on the client ([Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness)). Extra assets (for example `dist/embed.js`) are referenced by URL from code or `contributes` as needed.
+For `api` extensions that run code, `main` must be the file the host actually loads. TypeScript projects compile **`src/`** to **`dist/`** and commit build output so tag-based installs work without running `npm run build` on the client ([Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness)). Extra assets (for example `dist/embed.js`) are referenced by URL from code or `contributes` as needed. API extensions that only contribute themes through `package.json` can omit `main`.
 
 ## `contributes`
 
@@ -84,6 +84,8 @@ Use `contributes` for declarative features that the app can register from the ma
 ### `contributes.themes`
 
 Declares color themes that appear alongside the app's built-in themes. Theme contributions extend the host app's built-in light/dark token sets, so you usually only need to override the variables you want to change.
+
+If an API extension only contributes themes and does not run any code, it can omit `main` and does not need an empty `index.js`.
 
 | Field | Description |
 |-------|-------------|
@@ -290,7 +292,7 @@ For FFmpeg, the upstream project only distributes source code; [ffmpeg.org/downl
 
 ## Packaging Notes
 
-Ship every runtime asset the extension needs: built output (for example `dist/`), CSS, fonts, icons, and locale files. Do not publish `node_modules`. Tag-based installs use a Git archive; see [Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness).
+Ship every runtime asset the extension needs: built output when `main` references it, CSS, fonts, icons, and locale files. Do not publish `node_modules`. Tag-based installs use a Git archive; see [Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness).
 
 ## Continue
 

@@ -27,12 +27,14 @@ Copy the selected folder into a new repository. The copied folder becomes your e
 
 ## 2. Update the Manifest and Starter Content
 
-Your extension root should contain at least:
+Code-based extensions usually contain:
 
 - `package.json`
 - `src/`
 - `locales/`
 - `dist/`
+
+Manifest-only theme extensions can start with just `package.json` and any assets referenced by the manifest.
 
 Update these `package.json` fields before you build:
 
@@ -47,7 +49,7 @@ Update these `package.json` fields before you build:
 - `platforms` if your extension is not cross-platform
 - `permissions` so they match what your code actually uses
 
-For API extensions, the usual base looks like this:
+For API extensions that run code, the usual base looks like this:
 
 ```json
 {
@@ -93,11 +95,13 @@ npm install
 
 ## 4. Build
 
+If your extension runs code, build it before installing or publishing:
+
 ```bash
 npm run build
 ```
 
-Confirm that the file referenced by `main` exists, usually `dist/index.js`.
+For code-based extensions, confirm that the file referenced by `main` exists, usually `dist/index.js`.
 
 ## 5. Test Locally
 
@@ -108,7 +112,7 @@ In Sigma File Manager app:
 3. Choose **Install extension from folder**.
 4. Select the folder that contains your extension `package.json`.
 
-Run `npm run build` again before reinstalling whenever you change compiled files.
+Run `npm run build` again before reinstalling whenever you change compiled files. Manifest-only theme extensions do not need a build step unless they include generated assets.
 
 ## Continue
 

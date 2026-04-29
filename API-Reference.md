@@ -4,9 +4,9 @@ Extensions access the runtime through the global `sigma` object after activation
 
 ## Lifecycle
 
-Extensions export `activate(context)` and may optionally export `deactivate()`.
+Code-based extensions export `activate(context)` and may optionally export `deactivate()`.
 
-API extensions use standard ESM exports.
+API extensions that run code use standard ESM exports. Manifest-only theme extensions can omit the entry module.
 
 ### Activation Events
 

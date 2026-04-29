@@ -4,7 +4,7 @@ Common issues and how to resolve them.
 
 ## `dist/` not found after install
 
-The host does not run `npm run build` for users. If your extension installs but fails to activate, make sure `dist/` (or whatever `main` references) is committed and included in the Git tag. Run `npm run build` locally, commit the output, then re-tag.
+The host does not run `npm run build` for users. If your code-based extension installs but fails to activate, make sure `dist/` (or whatever `main` references) is committed and included in the Git tag. Run `npm run build` locally, commit the output, then re-tag.
 
 ## Extension does not activate on command
 
@@ -18,7 +18,7 @@ For example, if `id` is `my-publisher.my-ext` and the command is `run`:
 
 ## `"type": "module"` missing
 
-API extensions are loaded as ESM. If `"type": "module"` is missing from `package.json`, the host cannot import the entry point and the extension will fail at runtime with no clear error. Always include it for `api` extensions.
+API extensions that run code are loaded as ESM. If `"type": "module"` is missing from `package.json`, the host cannot import the entry point and the extension will fail at runtime with no clear error. Always include it for code-based `api` extensions. Theme-only API extensions that omit `main` do not need an entry module.
 
 ## Schema validation warns on sidebar `url`
 
