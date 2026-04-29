@@ -54,11 +54,15 @@ Tag-based installs use a Git archive. The host does not run `npm install` or `np
 **Identity and repository**
 
 - Use `publisher.extension-name` (lowercase, hyphens allowed). The marketplace **`id` must match** the `id` in the extension `package.json` exactly.
+- Use your own GitHub user or organization as the publisher prefix. Do not use `sigma`, `sigma-file-manager`, `sfm`, `sigma-hub`, or another official-looking prefix for community extensions.
+- The manifest **`publisher`** and marketplace **`publisher`** should identify the real maintainer and link to the maintainer's GitHub profile or organization.
 - **`repository`** must be a public GitHub URL in the form `https://github.com/<owner>/<repo>`—the same repository used for releases and tags.
+- Do not use the Sigma File Manager logo, official badges, or wording such as "official" unless a maintainer has approved it.
 
 **Marketplace copy**
 
 - **`name`** and **`description`** in `registry.json` are what users see in the marketplace (the marketplace description is curated, not pulled from `package.json`). Keep them accurate and not misleading. Length limits apply (`name` up to 50 characters, `description` between 10 and 500 characters—see `registry.schema.json`).
+- For visual extensions such as themes, include [`media`](Manifest-Reference#media) previews when practical so users can see what they are installing.
 
 **Versions and integrity**
 
@@ -89,7 +93,7 @@ Tag-based installs use a Git archive. The host does not run `npm install` or `np
 
 **Naming and duplicate listings**
 
-- Do not name or describe the extension in a way that **implies an official Sigma File Manager product** unless it is published under the authorized `sigma-hub` organization (or similar explicit arrangement).
+- Do not name or describe the extension in a way that **implies an official Sigma File Manager product** unless it is published under the authorized `sigma-hub` organization or another explicitly approved account.
 - Avoid **duplicate marketplace entries** for the same extension under different ids unless there is a clear reason (for example a maintained fork with a new owner).
 
 **Maintenance**

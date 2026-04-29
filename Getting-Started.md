@@ -49,6 +49,8 @@ Update these `package.json` fields before you build:
 - `platforms` if your extension is not cross-platform
 - `permissions` so they match what your code actually uses
 
+Use your own publisher identity, usually your GitHub user or organization. Do not keep template placeholders, and do not use Sigma File Manager names, logos, badges, or wording that makes a community extension look official.
+
 For API extensions that run code, the usual base looks like this:
 
 ```json

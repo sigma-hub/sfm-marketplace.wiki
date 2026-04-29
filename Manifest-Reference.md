@@ -39,6 +39,16 @@ API extensions that run code must also set `"type": "module"` so the host can lo
 
 `activationEvents` entries may be built-in strings such as `onStartup`, `onInstall`, `onUninstall`, `onEnable`, `onDisable`, `onUpdate`, or `onLocaleChange`, or a command hook `onCommand:<fullCommandId>` such as `onCommand:sigma.video-downloader.download-video` (see [API Reference](API-Reference) lifecycle).
 
+## Identity and Publisher
+
+Use an identity that clearly belongs to the extension author:
+
+- `id` should use a stable `publisher.extension-name` format, usually based on your GitHub user or organization name.
+- `publisher.name` and `publisher.url` should identify the person or organization that maintains the extension.
+- Do not use `sigma`, `sigma-file-manager`, `sfm`, `sigma-hub`, official badges, official-looking wording, or Sigma File Manager branding in a way that suggests the extension is maintained by the Sigma File Manager team unless you have explicit approval.
+- If you start from a template, replace every placeholder such as `your-name`, `my-extension`, and `My Extension` before publishing.
+- Marketplace submissions should keep the manifest identity and the marketplace `registry.json` identity aligned: same `id`, same repository, and publisher details that point to the same author.
+
 ## `media`
 
 Optional array of gallery items for the extension overview. Each object requires `title`, `src`, and `type`. Use `type`: `image` or `video`. `src` is a path relative to the extension root or an absolute `http`/`https` URL. Commit files you ship by path (for example screenshots next to `package.json`) so they are present in tag-based installs.
