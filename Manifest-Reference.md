@@ -12,7 +12,7 @@ Each extension must include a `package.json` manifest in the repository root.
 | `repository` | Public GitHub repository URL |
 | `license` | SPDX license identifier |
 | `extensionType` | `api`, `iframe`, or `webview` |
-| `main` | Runtime entry module. Required for `iframe`/`webview` extensions and `api` extensions that run code; theme-only `api` extensions can omit it |
+| `main` | Runtime entry module. Required for `iframe`/`webview` extensions and `api` extensions that run code; theme-only and icon-theme-only `api` extensions can omit it |
 | `permissions` | Permissions required by the extension |
 | `engines` | Supported Sigma File Manager version range |
 
@@ -81,11 +81,11 @@ These files ship with the extension, so their size affects every install and upd
 
 | Type | Description | Entry point (`main`) |
 |------|-------------|------------------------|
-| `api` | ESM module with full `sigma` API access, or manifest-only static contributions | Usually **`dist/index.js`** for extensions that run code; optional for theme-only extensions |
+| `api` | ESM module with full `sigma` API access, or manifest-only static contributions | Usually **`dist/index.js`** for extensions that run code; optional for theme-only and icon-theme-only extensions |
 | `iframe` | Sandboxed iframe integration | `index.html` |
 | `webview` | Separate Tauri window integration | `index.html` |
 
-For `api` extensions that run code, `main` must be the file the host actually loads. TypeScript projects compile **`src/`** to **`dist/`** and commit build output so tag-based installs work without running `npm run build` on the client ([Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness)). Extra assets (for example `dist/embed.js`) are referenced by URL from code or `contributes` as needed. API extensions that only contribute themes through `package.json` can omit `main`.
+For `api` extensions that run code, `main` must be the file the host actually loads. TypeScript projects compile **`src/`** to **`dist/`** and commit build output so tag-based installs work without running `npm run build` on the client ([Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness)). Extra assets (for example `dist/embed.js`) are referenced by URL from code or `contributes` as needed. API extensions that only contribute themes or icon themes through `package.json` can omit `main`.
 
 ## `contributes`
 
@@ -119,6 +119,51 @@ Color variable values should use HSL channel values without the `hsl()` function
     }
   }
 ]
+```
+
+### `contributes.iconThemes`
+
+Declares navigator icon themes that appear in Settings > Appearance > Icon Theme. Users can choose separate icon themes for folders and files, so one contributed icon theme can be used for either or both entry types.
+
+If an API extension only contributes icon themes and does not run any code, it can omit `main` and does not need an empty `index.js`.
+
+| Field | Description |
+|-------|-------------|
+| `id` | Unique icon theme identifier within the extension |
+| `label` | Display label shown in Settings |
+| `path` | Relative path to the icon theme JSON file |
+
+```json
+"iconThemes": [
+  {
+    "id": "catppuccin-frappe",
+    "label": "Catppuccin Frappe",
+    "path": "dist/frappe/theme.json"
+  }
+]
+```
+
+Icon theme JSON files can define `iconDefinitions`, default `file` and `folder` icons, and association maps such as `fileExtensions`, `fileNames`, and `folderNames`. Icon paths inside `iconDefinitions` are resolved relative to the theme JSON file and must stay inside the extension directory. Ship every referenced icon asset in the tagged release.
+
+```json
+{
+  "file": "_file",
+  "folder": "_folder",
+  "iconDefinitions": {
+    "_file": {
+      "iconPath": "./icons/file.svg"
+    },
+    "_folder": {
+      "iconPath": "./icons/folder.svg"
+    }
+  },
+  "fileExtensions": {
+    "ts": "_file"
+  },
+  "folderNames": {
+    "src": "_folder"
+  }
+}
 ```
 
 ### `contributes.commands`

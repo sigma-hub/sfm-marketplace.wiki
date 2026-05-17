@@ -6,7 +6,7 @@ Extensions access the runtime through the global `sigma` object after activation
 
 Code-based extensions export `activate(context)` and may optionally export `deactivate()`.
 
-API extensions that run code use standard ESM exports. Manifest-only theme extensions can omit the entry module.
+API extensions that run code use standard ESM exports. Manifest-only theme and icon theme extensions can omit the entry module.
 
 ### Activation Events
 

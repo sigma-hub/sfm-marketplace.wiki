@@ -9,7 +9,7 @@ The extension system uses two complementary sources of metadata:
 | **Marketplace** | [sfm-marketplace](https://github.com/sigma-hub/sfm-marketplace) (`registry.json`) | SFM maintainers | Curated marketplace metadata |
 | **Package** | Extension repo (`package.json` + built assets) | Extension developer | Runtime configuration, permissions, optional entry `main`, binaries |
 
-The package is what ships in the Git tag/release archive; include compiled output (for example `dist/`) when the extension runs code, as described in [Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness).
+The package is what ships in the Git tag/release archive; include compiled output (for example `dist/`) when the extension runs code, or all manifest-referenced assets for manifest-only theme and icon theme extensions, as described in [Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness).
 
 ## Design Principles
 

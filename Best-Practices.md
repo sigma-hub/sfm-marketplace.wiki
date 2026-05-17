@@ -52,7 +52,7 @@ Do not catch installation cancellation in a way that hides the failure from the 
 
 Do not publish `node_modules`. Prefer self-contained local assets over CDN dependencies for extension pages so installs remain reliable and offline-capable.
 
-Ship the **compiled** entry your manifest `main` references (usually under `dist/`) and any other runtime assets the extension loads. Manifest-only theme extensions can omit `main`, but still need to ship every asset referenced by the manifest. Tag-based installs use a **Git archive**; the host does **not** run `npm run build` for users—see [Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness).
+Ship the **compiled** entry your manifest `main` references (usually under `dist/`) and any other runtime assets the extension loads. Manifest-only theme and icon theme extensions can omit `main`, but still need to ship every asset referenced by the manifest. Tag-based installs use a **Git archive**; the host does **not** run `npm run build` for users - see [Submitting to the Marketplace](Submitting-to-the-Marketplace#release-readiness).
 
 ## Use Sigma APIs Instead Of Browser Assumptions
 

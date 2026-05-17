@@ -5,7 +5,7 @@ To list your extension in the Sigma File Manager marketplace, add it to the offi
 ## Prerequisites
 
 1. Public GitHub repository
-2. Valid `package.json` in repository root, including a working **`main`** entry when the extension runs code. Theme-only API extensions can omit `main`; see [Getting Started](Getting-Started)
+2. Valid `package.json` in repository root, including a working **`main`** entry when the extension runs code. Theme-only and icon-theme-only API extensions can omit `main`; see [Getting Started](Getting-Started)
 3. At least one release tag (e.g., `v1.0.0`) whose tree contains everything the extension needs at runtime, including **`dist/`** if your entry points there
 4. README with usage instructions
 

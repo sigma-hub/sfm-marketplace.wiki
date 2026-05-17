@@ -4,7 +4,7 @@ Documentation for building extensions for [Sigma File Manager](https://github.co
 
 ## Overview
 
-An extension is a package with a root `package.json` manifest. Most API extensions use TypeScript, set `"type": "module"`, and compile to `dist/index.js`; theme-only extensions can be manifest-only.
+An extension is a package with a root `package.json` manifest. Most API extensions use TypeScript, set `"type": "module"`, and compile to `dist/index.js`; theme-only and icon-theme-only extensions can be manifest-only.
 
 Extensions can be installed locally or uploaded to [Extensions Store](https://github.com/sigma-hub/sfm-marketplace) and become available to everyone.
 

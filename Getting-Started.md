@@ -34,7 +34,7 @@ Code-based extensions usually contain:
 - `locales/`
 - `dist/`
 
-Manifest-only theme extensions can start with just `package.json` and any assets referenced by the manifest.
+Manifest-only theme and icon theme extensions can start with just `package.json` and any assets referenced by the manifest.
 
 Update these `package.json` fields before you build:
 
@@ -114,7 +114,7 @@ In Sigma File Manager app:
 3. Choose **Install extension from folder**.
 4. Select the folder that contains your extension `package.json`.
 
-Run `npm run build` again before reinstalling whenever you change compiled files. Manifest-only theme extensions do not need a build step unless they include generated assets.
+Run `npm run build` again before reinstalling whenever you change compiled files. Manifest-only theme and icon theme extensions do not need a build step unless they include generated assets.
 
 ## Continue
 
