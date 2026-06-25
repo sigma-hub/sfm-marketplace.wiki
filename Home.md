@@ -14,7 +14,7 @@ Extensions can be installed locally or uploaded to [Extensions Store](https://gi
 |----------|------|
 | Extensions Store | [sfm-marketplace](https://github.com/sigma-hub/sfm-marketplace) |
 | Templates | [sfm-extension-template](https://github.com/sigma-hub/sfm-extension-template) |
-| API | [@sigma-file-manager/api](https://github.com/aleksey-hoffman/sigma-file-manager/blob/main/packages/api) |
+| API | [@sigma-file-manager/api](https://www.npmjs.com/package/@sigma-file-manager/api) |
 | Lucide icons (for UI) | [lucide.dev/icons](https://lucide.dev/icons/) |
 
 ## Continue

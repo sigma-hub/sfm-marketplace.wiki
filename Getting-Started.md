@@ -95,6 +95,8 @@ npm install
 
 `@sigma-file-manager/api` is a development dependency that provides TypeScript types and the manifest schema. The host does not run `npm install` for end users.
 
+If your extension uses APIs added in a specific release (for example list-detail modals or clipboard read APIs), add an optional `engines.extensionApi` range alongside `engines.sigmaFileManager`. See [Manifest Reference](Manifest-Reference#engines).
+
 ## 4. Build
 
 If your extension runs code, build it before installing or publishing:

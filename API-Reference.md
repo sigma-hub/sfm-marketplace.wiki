@@ -139,8 +139,15 @@ Provides feedback APIs and declarative building blocks for extension UI.
 | `showDialog(options)` | `Promise<DialogResult>` | Requires `dialogs` permission |
 | `copyText(text)` | `Promise<void>` | Requires `clipboard` permission |
 | `clipboardWrite(items)` | `Promise<void>` | Writes rich clipboard data. Requires `clipboard` permission |
+| `clipboardRead()` | `Promise<ExtensionClipboardSnapshot>` | Reads current clipboard content (files, image, or text). Requires `clipboard` permission |
+| `clipboardReadImage()` | `Promise<ExtensionClipboardImagePayload \| null>` | Reads image bytes when the clipboard holds an image. Requires `clipboard` permission |
+| `clipboardWriteFiles(paths, operation?)` | `Promise<void>` | Writes file paths to the system clipboard. `operation` is `copy` or `move`. Requires `clipboard` permission |
+| `getClipboardSource()` | `Promise<ExtensionClipboardSourceContext>` | Best-effort foreground window metadata when capturing clipboard changes. Requires `clipboard` permission |
+| `onClipboardChange(callback)` | `Disposable` | Fires when the app detects a system clipboard change. Requires `clipboard` permission |
+| `restoreClipboardImageFromStorage(relativePath)` | `Promise<void>` | Restores a PNG from extension storage to the system clipboard. Requires `clipboard` permission |
+| `pathExists(path)` | `Promise<boolean>` | Checks whether an absolute path exists. Requires `clipboard` permission |
 | `withProgress(options, task)` | `Promise<T>` | Runs cancellable long-running tasks |
-| `createModal(options)` | `ModalHandle` | Creates a dynamic custom modal |
+| `createModal(options)` | `ModalHandle` | Creates a dynamic custom modal. Supports `layout: 'form'` (default) or `layout: 'listDetail'` |
 | `showModal(options)` | `Promise<Record<string, unknown> \| null>` | Opens a modal and resolves on submit or close |
 | `input()` / `select()` / `checkbox()` / `textarea()` | `UIElement` | Form elements for modals |
 | `separator()` / `text()` / `image()` / `button()` | `UIElement` | Layout and display elements |
@@ -347,6 +354,10 @@ sigma.i18n.mergeMessages({
 ## Runtime Model
 
 Current app builds load API extensions in an isolated worker and load extension page embeds in a sandboxed iframe bridge. Use Sigma APIs instead of direct browser globals for clipboard, storage, dialogs, and app integration.
+
+### Extension API version
+
+The host exposes an extension API version that matches the published [`@sigma-file-manager/api`](https://www.npmjs.com/package/@sigma-file-manager/api) package (for example `1.9.0`). Extensions can declare an optional `engines.extensionApi` range in the manifest when they depend on newer APIs such as list-detail modals or clipboard read APIs. See [Manifest Reference](Manifest-Reference#engines).
 
 ## Continue
 

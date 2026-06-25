@@ -84,6 +84,7 @@ Tag-based installs use a Git archive. The host does not run `npm install` or `np
 **Manifest and tooling**
 
 - Make sure **`engines.sigmaFileManager`** reflects real compatibility; installs enforce it.
+- If the extension depends on newer extension APIs, set **`engines.extensionApi`** to the matching `@sigma-file-manager/api` range.
 - If the extension depends on **external tools**, declare them in `package.json > binaries` and ensure every shipped asset is verifiable (explicit `integrity` or checksum files next to the download URL). That is separate from `releaseMetadata` and lives in the extension manifest, not in `registry.json`.
 - Keep [`media`](Manifest-Reference#media) previews lean—large images or video inflate the release archive; optimize before you tag.
 

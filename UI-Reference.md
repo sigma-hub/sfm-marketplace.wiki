@@ -4,19 +4,56 @@ Use `sigma.ui` to show feedback and build lightweight extension interfaces.
 
 ## Clipboard
 
+All clipboard APIs require the `clipboard` permission.
+
 ### Plain text
 
 `sigma.ui.copyText(text)`
 
-- Requires the `clipboard` permission.
 - Copies plain text to the system clipboard.
 
 ### Rich clipboard
 
 `sigma.ui.clipboardWrite(items)`
 
-- Requires the `clipboard` permission.
 - `items` is an array of maps from MIME type string to `Uint8Array` payload. Supported types include `text/plain`, `text/html` (optionally with `text/plain` as fallback), and `image/png`. The implementation writes the first supported representation it finds in order (image/png, then text/html, then text/plain).
+
+### Read clipboard
+
+`sigma.ui.clipboardRead()`
+
+- Returns an `ExtensionClipboardSnapshot` with `type` (`text`, `image`, `files`, or `empty`), a change token, fingerprint, preview text, and optional `text`, `image`, or `files` fields.
+- Priority when reading: files, then image, then plain text.
+
+`sigma.ui.clipboardReadImage()`
+
+- Returns PNG bytes and metadata when the clipboard holds an image, otherwise `null`.
+
+`sigma.ui.clipboardWriteFiles(paths, operation?)`
+
+- Writes file paths to the system clipboard. `operation` is `copy` (default) or `move`.
+
+`sigma.ui.restoreClipboardImageFromStorage(relativePath)`
+
+- Restores a PNG stored under `sigma.fs.storage` to the system clipboard.
+
+`sigma.ui.pathExists(path)`
+
+- Checks whether an absolute path still exists on disk.
+
+### Clipboard change events
+
+`sigma.ui.onClipboardChange(callback)`
+
+- Subscribes to system clipboard changes detected by the host. Returns a `Disposable`.
+- Use this to refresh extension UI when the user copies content in another app.
+
+### Source attribution
+
+`sigma.ui.getClipboardSource()`
+
+- Returns best-effort metadata about the foreground window when you sample the clipboard (for example window title, process name, and icon).
+- Source attribution is most reliable on Windows.
 
 ## Notifications
 
@@ -110,14 +147,42 @@ Returns `Promise<Record<string, unknown> | null>`. Resolves with form values on 
 
 `const modal = sigma.ui.createModal(options)`
 
+### Layouts
+
+| Layout | Description |
+|--------|-------------|
+| `form` | Default. Renders `content` as a vertical form |
+| `listDetail` | Two-pane list + detail view. Opens in the command palette when launched from a command, or as a standalone modal otherwise |
+
+List-detail modals are useful for searchable histories, pickers, and any UI where the user selects an item and inspects details beside the list.
+
 ### Options
 
 | Field | Description |
 |-------|-------------|
 | `title` | Modal title |
+| `commandTitle` | Optional command label shown in the header when opened from the command palette |
 | `width` | Optional modal width |
-| `content` | Array of `UIElement` values |
+| `layout` | `form` (default) or `listDetail` |
+| `content` | Array of `UIElement` values for form layout |
+| `listDetail` | Initial `ListDetailState` for list-detail layout |
 | `buttons` | Optional custom action buttons |
+
+#### `ListDetailState`
+
+| Field | Description |
+|-------|-------------|
+| `items` | List entries (`id`, `title`, optional `subtitle`, `thumbnailUrl`, `icon`, `badge`, `pinned`) |
+| `selectedItemId` | Currently selected item ID, or `null` |
+| `searchQuery` | Current search text |
+| `searchPlaceholder` | Optional search field placeholder |
+| `filterValue` | Current filter value |
+| `filterOptions` | Filter dropdown options |
+| `detail` | Preview payload (`type`, optional `text`, `imageUrl`, `imageStoragePath`, or `filePaths`) |
+| `detailFields` | Metadata rows (`label`, `value`, optional `iconUrl` or `systemIconPath`) |
+| `listGroupLabels` | Optional group headings such as pinned vs recent |
+| `emptyListTitle` / `emptyListDescription` | Empty list copy |
+| `emptyDetailTitle` / `emptyDetailDescription` | Empty detail panel copy |
 
 Each button supports:
 
@@ -134,17 +199,53 @@ Each button supports:
 |--------|-------------|
 | `onSubmit(callback)` | Called when a modal action button submits. The callback receives `(values, buttonId)` and may return `false` to keep the modal open |
 | `onClose(callback)` | Called when the modal closes |
-| `onValueChange(callback)` | Called when a field value changes |
+| `onValueChange(callback)` | Called when a field value changes (form layout) |
+| `onSelectionChange(callback)` | Called when the selected list item changes (list-detail layout). Update detail state with `setListDetail()` inside the callback |
+| `onSearchChange(callback)` | Called when the search field changes (list-detail layout) |
+| `onFilterChange(callback)` | Called when the filter value changes (list-detail layout) |
 | `close()` | Closes the modal programmatically |
-| `updateElement(id, updates)` | Updates a single element definition |
-| `setContent(content)` | Replaces the modal content |
-| `setButtons(buttons)` | Replaces the modal action buttons |
-| `getValues()` | Returns the current form values |
+| `updateElement(id, updates)` | Updates a single form element (form layout) |
+| `setContent(content)` | Replaces the modal content (form layout) |
+| `setButtons(buttons)` | Replaces the modal action buttons. May return a `Promise` in worker-hosted extensions |
+| `setListDetail(updates)` | Merges partial list-detail state updates (list-detail layout). May return a `Promise` in worker-hosted extensions |
+| `getListDetail()` | Returns the current list-detail state (list-detail layout) |
+| `getValues()` | Returns the current form values, or list-detail values (`selectedItemId`, `searchQuery`, `filterValue`) |
 
 ### Important Behavior
 
 - `onValueChange()` is useful for dependent fields and live validation.
 - `setContent()` preserves matching existing field values where possible.
+- For list-detail modals, the host does not pre-update selection before your `onSelectionChange` callback runs. Call `setListDetail()` to apply selection, preview, metadata, and button labels together.
+- Button `shortcut` values are shown in the modal footer and handled while the modal has focus.
+
+### Example (list-detail)
+
+```ts
+const modal = sigma.ui.createModal({
+  title: 'History',
+  commandTitle: 'Open History',
+  layout: 'listDetail',
+  width: 920,
+  listDetail: {
+    items: [],
+    selectedItemId: null,
+    searchQuery: '',
+    filterValue: 'all',
+    filterOptions: [{ value: 'all', label: 'All' }],
+    detail: null,
+    detailFields: [],
+  },
+  buttons: [{ id: 'copy', label: 'Copy', variant: 'primary', shortcut: { key: 'Enter' } }],
+});
+
+modal.onSelectionChange(async (itemId) => {
+  await modal.setListDetail({
+    selectedItemId: itemId,
+    detail: { type: 'text', text: 'Example' },
+    detailFields: [{ label: 'Type', value: 'Text' }],
+  });
+});
+```
 
 ## UI Elements
 
@@ -192,7 +293,9 @@ Select elements also support `options`, textareas support `rows`, and buttons su
 | Confirm or prompt | `showDialog()` |
 | Long-running task | `withProgress()` |
 | Collect form values | `showModal()` |
-| Rich multi-field UI with live updates | `createModal()` |
+| Rich multi-field UI with live updates | `createModal()` with `layout: 'form'` |
+| Searchable list with detail panel | `createModal()` with `layout: 'listDetail'` |
+| React to system clipboard changes | `onClipboardChange()` |
 
 ## Continue
 

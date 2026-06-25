@@ -14,9 +14,23 @@ Each extension must include a `package.json` manifest in the repository root.
 | `extensionType` | `api`, `iframe`, or `webview` |
 | `main` | Runtime entry module. Required for `iframe`/`webview` extensions and `api` extensions that run code; theme-only and icon-theme-only `api` extensions can omit it |
 | `permissions` | Permissions required by the extension |
-| `engines` | Supported Sigma File Manager version range |
+| `engines` | Supported Sigma File Manager and optional extension API version ranges |
 
 API extensions that run code must also set `"type": "module"` so the host can load them as ESM. This is a standard npm field, not validated by the manifest schema, but omitting it will cause runtime failures.
+
+## `engines`
+
+| Field | Description |
+|-------|-------------|
+| `sigmaFileManager` | Required host app version range, for example `">=2.0.0"` |
+| `extensionApi` | Optional `@sigma-file-manager/api` version range, for example `">=1.9.0"`. Declare this when your extension uses APIs added in a specific API release (list-detail modals, clipboard read APIs, and related types) |
+
+When `extensionApi` is not satisfied:
+
+- The extension stays visible if it is already installed, but it cannot be enabled until the app is updated.
+- Marketplace listings that require a newer API are hidden until the user's app meets the requirement.
+
+Install `@sigma-file-manager/api` as a dev dependency and keep your `engines.extensionApi` range aligned with the APIs you call.
 
 ## Common Optional Fields
 
@@ -74,7 +88,7 @@ These files ship with the extension, so their size affects every install and upd
 | `fs.read` | Read-only filesystem operations |
 | `fs.write` | Write and download filesystem operations |
 | `shell` | `sigma.shell` and read-only `sigma.binary` access |
-| `clipboard` | `sigma.ui.copyText()` and `sigma.ui.clipboardWrite()` |
+| `clipboard` | Clipboard APIs under `sigma.ui` (`copyText`, `clipboardWrite`, `clipboardRead`, `clipboardReadImage`, `clipboardWriteFiles`, `onClipboardChange`, `getClipboardSource`, `restoreClipboardImageFromStorage`, `pathExists`) |
 | `openUrl` | `sigma.context.openUrl()` |
 
 ## Extension Types
@@ -341,7 +355,7 @@ For FFmpeg, the upstream project only distributes source code; [ffmpeg.org/downl
   ],
   "engines": {
     "sigmaFileManager": ">=2.0.0"
-  }
+  },
 }
 ```
 
