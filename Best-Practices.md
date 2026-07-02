@@ -66,6 +66,21 @@ Dispose timers, subscriptions, and other long-lived resources in `deactivate()` 
 
 Request only the permissions your extension actually needs. Smaller permission scopes improve user trust and reduce review risk.
 
+For HTTP access, declare the smallest host allowlist that covers your API endpoints. Avoid wildcard production hosts when a specific subdomain is enough.
+
+## Use HTTP Requests Through `sigma.http`
+
+Prefer `sigma.http.request()` over shelling out to `curl` or bundling your own HTTP client. The host enforces the manifest host allowlist, blocks sensitive request headers, limits response size, and validates redirects.
+
+When calling JSON APIs:
+
+1. Declare each API origin in the `http` permission `hosts` array.
+2. Set `engines.extensionApi` to `>=1.10.0` when you depend on the HTTP API types.
+3. Parse JSON from the full response body returned in `response.body`.
+4. Show errors with `sigma.ui.showNotification()` and keep long-running fetch plus UI updates inside modal callbacks.
+
+For a working reference implementation, start from [`templates/http-api`](https://github.com/sigma-hub/sfm-extension-template/tree/main/templates/http-api).
+
 ## Continue
 
 ← Previous: [UI Reference](UI-Reference)

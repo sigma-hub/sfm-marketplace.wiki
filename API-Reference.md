@@ -45,6 +45,7 @@ Most registration methods return a `Disposable`. Disposables are cleaned up auto
 | `sigma.dialog` | Open native file and save dialogs |
 | `sigma.fs` | Work with files, extension storage, and scoped directories |
 | `sigma.shell` | Run executables and stream process output |
+| `sigma.http` | Send HTTP and HTTPS requests to declared hosts |
 | `sigma.binary` | Read manifest-managed binary paths and metadata |
 | `sigma.settings` | Read and update extension settings |
 | `sigma.storage` | Persist arbitrary extension data |
@@ -246,6 +247,58 @@ Runs executables and captures output.
 
 `runWithProgress()` is the best choice when you need streaming output, cancellation, or UI progress updates.
 
+### `sigma.http`
+
+Sends HTTP and HTTPS requests from the host runtime. Requires the `http` permission with a host allowlist in the manifest. See [Manifest Reference](Manifest-Reference#http-permission).
+
+| Method | Returns | Permissions |
+|--------|---------|-------------|
+| `request(options)` | `Promise<ExtensionHttpResponse>` | `http` |
+
+#### `request(options)`
+
+| Option | Type | Description |
+|--------|------|-------------|
+| `url` | `string` | Request URL. Must match a declared host allowlist entry |
+| `method` | `ExtensionHttpMethod` | Optional. `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, or `HEAD`. Defaults to `GET` |
+| `query` | `Record<string, string \| number \| boolean>` | Optional query parameters merged into the URL |
+| `headers` | `Record<string, string>` | Optional request headers. `Cookie`, `Host`, and `Content-Length` are blocked |
+| `body` | `string \| Uint8Array` | Optional request body for methods that support one |
+| `timeoutMs` | `number` | Optional timeout in milliseconds. Defaults to `30000`, maximum `120000` |
+
+#### `ExtensionHttpResponse`
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `ok` | `boolean` | `true` when the status code is in the 200-299 range |
+| `status` | `number` | HTTP status code |
+| `headers` | `Record<string, string>` | Response headers |
+| `body` | `Uint8Array` | Raw response body (up to 10 MB) |
+
+Decode text with `new TextDecoder().decode(response.body)` and parse JSON only from the full body. Do not truncate the body before parsing.
+
+Network failures, timeouts, blocked headers, disallowed hosts, and redirect targets outside the allowlist throw errors.
+
+#### Example
+
+```ts
+const response = await sigma.http.request({
+  url: 'https://httpbin.org/get',
+  method: 'GET',
+  query: { source: 'my-extension' },
+  headers: { Accept: 'application/json' },
+  timeoutMs: 10_000,
+});
+
+if (!response.ok) {
+  throw new Error(`Request failed with status ${response.status}`);
+}
+
+const payload = JSON.parse(new TextDecoder().decode(response.body));
+```
+
+For a full starter that combines HTTP requests with form and list-detail modals, see the [`templates/http-api`](https://github.com/sigma-hub/sfm-extension-template/tree/main/templates/http-api) template.
+
 ### `sigma.binary`
 
 Reads binary dependencies declared in the manifest under `package.json > binaries`. The host installs and verifies those binaries during extension installation and update.
@@ -357,7 +410,7 @@ Current app builds load API extensions in an isolated worker and load extension 
 
 ### Extension API version
 
-The host exposes an extension API version that matches the published [`@sigma-file-manager/api`](https://www.npmjs.com/package/@sigma-file-manager/api) package (for example `1.9.0`). Extensions can declare an optional `engines.extensionApi` range in the manifest when they depend on newer APIs such as list-detail modals or clipboard read APIs. See [Manifest Reference](Manifest-Reference#engines).
+The host exposes an extension API version that matches the published [`@sigma-file-manager/api`](https://www.npmjs.com/package/@sigma-file-manager/api) package (for example `1.10.0`). Extensions can declare an optional `engines.extensionApi` range in the manifest when they depend on newer APIs such as list-detail modals, clipboard read APIs, or `sigma.http.request()`. See [Manifest Reference](Manifest-Reference#engines).
 
 ## Continue
 

@@ -205,7 +205,7 @@ Each button supports:
 | `onFilterChange(callback)` | Called when the filter value changes (list-detail layout) |
 | `close()` | Closes the modal programmatically |
 | `updateElement(id, updates)` | Updates a single form element (form layout) |
-| `setContent(content)` | Replaces the modal content (form layout) |
+| `setContent(content, options?)` | Replaces the modal content (form layout). Pass `{ preserveValues: false }` to reset field values instead of merging by element ID |
 | `setButtons(buttons)` | Replaces the modal action buttons. May return a `Promise` in worker-hosted extensions |
 | `setListDetail(updates)` | Merges partial list-detail state updates (list-detail layout). May return a `Promise` in worker-hosted extensions |
 | `getListDetail()` | Returns the current list-detail state (list-detail layout) |
@@ -214,7 +214,7 @@ Each button supports:
 ### Important Behavior
 
 - `onValueChange()` is useful for dependent fields and live validation.
-- `setContent()` preserves matching existing field values where possible.
+- `setContent()` preserves matching existing field values by default. Pass `{ preserveValues: false }` when rebuilding the entire form and you want fresh default values.
 - For list-detail modals, the host does not pre-update selection before your `onSelectionChange` callback runs. Call `setListDetail()` to apply selection, preview, metadata, and button labels together.
 - Button `shortcut` values are shown in the modal footer and handled while the modal has focus.
 
@@ -295,6 +295,7 @@ Select elements also support `options`, textareas support `rows`, and buttons su
 | Collect form values | `showModal()` |
 | Rich multi-field UI with live updates | `createModal()` with `layout: 'form'` |
 | Searchable list with detail panel | `createModal()` with `layout: 'listDetail'` |
+| Remote API data in a modal | `sigma.http.request()` plus form or list-detail modal |
 | React to system clipboard changes | `onClipboardChange()` |
 
 ## Continue

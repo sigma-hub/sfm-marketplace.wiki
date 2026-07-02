@@ -8,13 +8,40 @@ The host does not run `npm run build` for users. If your code-based extension in
 
 ## Extension does not activate on command
 
-Activation events use the **full** command ID (`onCommand:sigma.<extensionId>.<commandId>`), while `contributes.commands` and `sigma.commands.registerCommand()` use the **short** ID (`<commandId>`). A mismatch between these will silently prevent activation.
+Activation events use the **full** command ID, while `contributes.commands` and `sigma.commands.registerCommand()` use the **short** ID. A mismatch between these will silently prevent activation.
 
 For example, if `id` is `my-publisher.my-ext` and the command is `run`:
 
-- `activationEvents`: `onCommand:sigma.my-publisher.my-ext.run`
+- `activationEvents`: `onCommand:my-publisher.my-ext.run`
 - `contributes.commands[].id`: `run`
 - `sigma.commands.registerCommand({ id: 'run', ... }, handler)`
+
+## Command not found from the Command Palette
+
+If the palette shows a command but running it throws `Command not found`, check that:
+
+1. The extension activated successfully and called `sigma.commands.registerCommand()` for the same short command ID declared in `contributes.commands`.
+2. You rebuilt and reinstalled after changing `dist/`.
+3. Command IDs use the short form in both the manifest and `registerCommand()`. The palette executes `{extensionId}.{commandId}`.
+
+## HTTP request denied or host not allowed
+
+If `sigma.http.request()` throws `Access denied: target host is not allowed`:
+
+1. Add the exact origin to the `http` permission `hosts` array in `package.json`.
+2. Match the scheme (`http` vs `https`) and port in the allowlist pattern.
+3. Reinstall the extension after changing permissions.
+
+Other common HTTP errors:
+
+| Error | Likely cause |
+|-------|----------------|
+| `permissionDenied: http` | Missing `http` permission object in the manifest |
+| `Request header "Cookie" is not allowed` | Remove blocked headers (`Cookie`, `Host`, `Content-Length`) |
+| `HTTP request failed` | Network error, timeout, or unreachable host |
+| JSON parse error after a successful request | Parsing a truncated response body instead of the full `response.body` |
+
+Declare `engines.extensionApi` `>=1.10.0` when using `sigma.http`.
 
 ## `"type": "module"` missing
 

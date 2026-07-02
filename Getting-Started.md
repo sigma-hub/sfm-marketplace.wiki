@@ -19,6 +19,7 @@ Start from **[sfm-extension-template](https://github.com/sigma-hub/sfm-extension
 | `templates/context-menu-notification` | File context-menu actions |
 | `templates/modal-and-dialogs` | Commands plus dialogs or a modal |
 | `templates/progress-and-context` | Progress UI, current context, or settings |
+| `templates/http-api` | HTTP requests with form and list-detail modal demos |
 | `templates/binary-deno` | A managed external binary |
 | `templates/powershell-runtime` | Windows-only PowerShell integration |
 | `templates/advanced-shell-fallback` | Cross-platform shell and binary workflows |
@@ -95,7 +96,7 @@ npm install
 
 `@sigma-file-manager/api` is a development dependency that provides TypeScript types and the manifest schema. The host does not run `npm install` for end users.
 
-If your extension uses APIs added in a specific release (for example list-detail modals or clipboard read APIs), add an optional `engines.extensionApi` range alongside `engines.sigmaFileManager`. See [Manifest Reference](Manifest-Reference#engines).
+If your extension uses APIs added in a specific release (for example list-detail modals, clipboard read APIs, or `sigma.http.request()`), add an optional `engines.extensionApi` range alongside `engines.sigmaFileManager`. See [Manifest Reference](Manifest-Reference#engines).
 
 ## 4. Build
 
