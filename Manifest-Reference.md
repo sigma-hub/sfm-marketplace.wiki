@@ -23,7 +23,7 @@ API extensions that run code must also set `"type": "module"` so the host can lo
 | Field | Description |
 |-------|-------------|
 | `sigmaFileManager` | Required host app version range, for example `">=2.0.0"` |
-| `extensionApi` | Optional `@sigma-file-manager/api` version range, for example `">=1.10.0"`. Declare this when your extension uses APIs added in a specific API release (list-detail modals, clipboard read APIs, `sigma.http.request()`, and related types) |
+| `extensionApi` | Optional `@sigma-file-manager/api` version range, for example `">=1.11.0"`. Declare this when your extension uses APIs added in a specific API release (list-detail modals, clipboard read APIs, `sigma.http.request()`, `sigma.view`, and related types) |
 
 When `extensionApi` is not satisfied:
 
@@ -91,6 +91,7 @@ These files ship with the extension, so their size affects every install and upd
 | `clipboard` | Clipboard APIs under `sigma.ui` (`copyText`, `clipboardWrite`, `clipboardRead`, `clipboardReadImage`, `clipboardWriteFiles`, `onClipboardChange`, `getClipboardSource`, `restoreClipboardImageFromStorage`, `pathExists`) |
 | `openUrl` | `sigma.context.openUrl()` |
 | `http` | `sigma.http.request()` with a required host allowlist object (see below) |
+| `view` | `sigma.view` layout and sorting controls for the navigator |
 
 ### `http` permission
 
@@ -121,9 +122,22 @@ Each entry in `hosts` is a URL pattern:
 | Port | Omit the port to allow any port on that host, or set an exact port such as `:8080` |
 | `:*` suffix | Allows any port on that host, for example `http://localhost:*` |
 
-The host validates every request URL before sending and re-validates redirect targets (up to five redirects). Requests to hosts outside the allowlist are rejected.
+The host validates every request URL before sending and re-validates redirect targets (up to five redirects). Requests to hosts outside the allowlist are rejected. Request and response bodies are limited to 10 MB each. The host reads the allowlist from the installed manifest on every request.
 
 Declare only the hosts your extension actually needs. Users see the allowlist during install and in extension permissions.
+
+### `view` permission
+
+Grants access to `sigma.view.getLayout()`, `setLayout()`, `getSorting()`, and `setSorting()`.
+
+```json
+"permissions": [
+  "commands",
+  "view"
+]
+```
+
+These methods update the user's global navigator layout and sort settings. They persist across sessions like toolbar changes. Use this permission only when your extension needs to control how files are displayed.
 
 ## Extension Types
 

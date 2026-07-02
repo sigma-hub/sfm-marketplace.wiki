@@ -46,6 +46,7 @@ Most registration methods return a `Disposable`. Disposables are cleaned up auto
 | `sigma.fs` | Work with files, extension storage, and scoped directories |
 | `sigma.shell` | Run executables and stream process output |
 | `sigma.http` | Send HTTP and HTTPS requests to declared hosts |
+| `sigma.view` | Read and change navigator layout and sorting |
 | `sigma.binary` | Read manifest-managed binary paths and metadata |
 | `sigma.settings` | Read and update extension settings |
 | `sigma.storage` | Persist arbitrary extension data |
@@ -263,7 +264,7 @@ Sends HTTP and HTTPS requests from the host runtime. Requires the `http` permiss
 | `method` | `ExtensionHttpMethod` | Optional. `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, or `HEAD`. Defaults to `GET` |
 | `query` | `Record<string, string \| number \| boolean>` | Optional query parameters merged into the URL |
 | `headers` | `Record<string, string>` | Optional request headers. `Cookie`, `Host`, and `Content-Length` are blocked |
-| `body` | `string \| Uint8Array` | Optional request body for methods that support one |
+| `body` | `string \| Uint8Array` | Optional request body for methods that support one (up to 10 MB) |
 | `timeoutMs` | `number` | Optional timeout in milliseconds. Defaults to `30000`, maximum `120000` |
 
 #### `ExtensionHttpResponse`
@@ -277,7 +278,9 @@ Sends HTTP and HTTPS requests from the host runtime. Requires the `http` permiss
 
 Decode text with `new TextDecoder().decode(response.body)` and parse JSON only from the full body. Do not truncate the body before parsing.
 
-Network failures, timeouts, blocked headers, disallowed hosts, and redirect targets outside the allowlist throw errors.
+Network failures, timeouts, blocked headers, disallowed hosts, oversized request bodies, and redirect targets outside the allowlist throw errors.
+
+The host reads the HTTP host allowlist from the installed extension manifest on every request. Client code cannot override declared hosts at runtime.
 
 #### Example
 
@@ -298,6 +301,60 @@ const payload = JSON.parse(new TextDecoder().decode(response.body));
 ```
 
 For a full starter that combines HTTP requests with form and list-detail modals, see the [`templates/http-api`](https://github.com/sigma-hub/sfm-extension-template/tree/main/templates/http-api) template.
+
+### `sigma.view`
+
+Reads and updates the file browser layout and sorting settings. Requires the `view` permission.
+
+These methods change the user's navigator settings for the whole app (all tabs and workspaces), not just the current folder. They persist like changes made from the toolbar layout and sort controls.
+
+| Method | Returns | Permissions |
+|--------|---------|-------------|
+| `getLayout()` | `Promise<'compact-list' \| 'list' \| 'grid'>` | `view` |
+| `setLayout(mode)` | `Promise<void>` | `view` |
+| `getSorting()` | `Promise<{ by, order }>` | `view` |
+| `setSorting(options)` | `Promise<void>` | `view` |
+
+#### Layout modes
+
+| Mode | Description |
+|------|-------------|
+| `compact-list` | Compact list view |
+| `list` | Standard list view |
+| `grid` | Grid view |
+
+#### Sort columns
+
+`getSorting()` and `setSorting()` apply to the active layout. Compact-list uses the same sort settings as list view; grid uses separate sort settings.
+
+Supported `by` values: `name`, `size`, `modified`, `created`, `kind`, `items`, `tags`, `links`, `linkStatus`.
+
+`setSorting()` also accepts aliases: `dateModified` (`modified`), `dateCreated` (`created`), and `type` (`kind`).
+
+When you change the sort column without passing `order`, the direction resets to ascending. Pass `order: 'asc'` or `order: 'desc'` to set both fields explicitly.
+
+#### Per-directory preferences example
+
+Combine `sigma.view` with `sigma.storage` and `sigma.context.onPathChange()` to restore layout and sort when entering a folder:
+
+```ts
+sigma.context.onPathChange(async (path) => {
+  if (!path) return;
+
+  const prefs = await sigma.storage.get<{
+    layout: 'list' | 'grid' | 'compact-list';
+    sortBy: 'modified' | 'name' | 'kind';
+    sortOrder: 'asc' | 'desc';
+  }>(`view:${path}`);
+
+  if (!prefs) return;
+
+  await sigma.view.setLayout(prefs.layout);
+  await sigma.view.setSorting({ by: prefs.sortBy, order: prefs.sortOrder });
+});
+```
+
+Declare `engines.extensionApi` `>=1.11.0` when using `sigma.view`.
 
 ### `sigma.binary`
 
@@ -410,7 +467,7 @@ Current app builds load API extensions in an isolated worker and load extension 
 
 ### Extension API version
 
-The host exposes an extension API version that matches the published [`@sigma-file-manager/api`](https://www.npmjs.com/package/@sigma-file-manager/api) package (for example `1.10.0`). Extensions can declare an optional `engines.extensionApi` range in the manifest when they depend on newer APIs such as list-detail modals, clipboard read APIs, or `sigma.http.request()`. See [Manifest Reference](Manifest-Reference#engines).
+The host exposes an extension API version that matches the published [`@sigma-file-manager/api`](https://www.npmjs.com/package/@sigma-file-manager/api) package (for example `1.11.0`). Extensions can declare an optional `engines.extensionApi` range in the manifest when they depend on newer APIs such as list-detail modals, clipboard read APIs, `sigma.http.request()`, `sigma.view`, and related types. See [Manifest Reference](Manifest-Reference#engines).
 
 ## Continue
 

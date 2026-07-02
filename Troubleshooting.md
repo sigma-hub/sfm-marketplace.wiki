@@ -40,9 +40,21 @@ Other common HTTP errors:
 | Plain `"http"` in permissions rejected | Use the object form: `{ "name": "http", "hosts": [...] }` |
 | `Request header "Cookie" is not allowed` | Remove blocked headers (`Cookie`, `Host`, `Content-Length`) |
 | `HTTP request failed` | Network error, timeout, or unreachable host |
+| Request body exceeds maximum size | Request body is larger than 10 MB |
 | JSON parse error after a successful request | Parsing a truncated response body instead of the full `response.body` |
 
 Declare `engines.extensionApi` `>=1.10.0` when using `sigma.http`.
+
+## View layout or sorting does not change
+
+If `sigma.view.setLayout()` or `setSorting()` throws `permissionDenied: view`:
+
+1. Add `"view"` to the `permissions` array in `package.json`.
+2. Reinstall the extension after changing permissions.
+
+Remember that `sigma.view` changes global navigator settings for the whole app, not just the current directory. Combine it with `sigma.storage` and `sigma.context.onPathChange()` when you want per-folder behavior.
+
+Declare `engines.extensionApi` `>=1.11.0` when using `sigma.view`.
 
 ## `"type": "module"` missing
 

@@ -70,7 +70,7 @@ For HTTP access, declare the smallest host allowlist that covers your API endpoi
 
 ## Use HTTP Requests Through `sigma.http`
 
-Prefer `sigma.http.request()` over shelling out to `curl` or bundling your own HTTP client. The host enforces the manifest host allowlist, blocks sensitive request headers, limits response size, and validates redirects.
+Prefer `sigma.http.request()` over shelling out to `curl` or bundling your own HTTP client. The host enforces the manifest host allowlist from the installed manifest on every request, blocks sensitive request headers, limits request and response bodies to 10 MB, and validates redirects.
 
 When calling JSON APIs:
 
@@ -80,6 +80,17 @@ When calling JSON APIs:
 4. Show errors with `sigma.ui.showNotification()` and keep long-running fetch plus UI updates inside modal callbacks.
 
 For a working reference implementation, start from [`templates/http-api`](https://github.com/sigma-hub/sfm-extension-template/tree/main/templates/http-api).
+
+## Apply Navigator Layout and Sort Preferences
+
+Use `sigma.view` when an extension needs to change how the file browser is displayed. Request the `view` permission and declare `engines.extensionApi` `>=1.11.0`.
+
+These APIs update the user's global navigator settings. They persist like toolbar changes. For per-folder behavior, store preferences in `sigma.storage` and apply them inside `sigma.context.onPathChange()`.
+
+```ts
+await sigma.view.setLayout('list');
+await sigma.view.setSorting({ by: 'modified', order: 'desc' });
+```
 
 ## Continue
 
