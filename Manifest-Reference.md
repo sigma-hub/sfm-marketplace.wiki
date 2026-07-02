@@ -90,11 +90,11 @@ These files ship with the extension, so their size affects every install and upd
 | `shell` | `sigma.shell` and read-only `sigma.binary` access |
 | `clipboard` | Clipboard APIs under `sigma.ui` (`copyText`, `clipboardWrite`, `clipboardRead`, `clipboardReadImage`, `clipboardWriteFiles`, `onClipboardChange`, `getClipboardSource`, `restoreClipboardImageFromStorage`, `pathExists`) |
 | `openUrl` | `sigma.context.openUrl()` |
-| `http` | `sigma.http.request()` with a host allowlist (see below) |
+| `http` | `sigma.http.request()` with a required host allowlist object (see below) |
 
 ### `http` permission
 
-Use the object form when your extension needs outbound HTTP or HTTPS requests:
+HTTP access must use the object form with a non-empty host allowlist. A plain `"http"` string entry is rejected.
 
 ```json
 "permissions": [

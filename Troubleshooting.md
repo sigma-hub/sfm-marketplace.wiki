@@ -37,6 +37,7 @@ Other common HTTP errors:
 | Error | Likely cause |
 |-------|----------------|
 | `permissionDenied: http` | Missing `http` permission object in the manifest |
+| Plain `"http"` in permissions rejected | Use the object form: `{ "name": "http", "hosts": [...] }` |
 | `Request header "Cookie" is not allowed` | Remove blocked headers (`Cookie`, `Host`, `Content-Length`) |
 | `HTTP request failed` | Network error, timeout, or unreachable host |
 | JSON parse error after a successful request | Parsing a truncated response body instead of the full `response.body` |
