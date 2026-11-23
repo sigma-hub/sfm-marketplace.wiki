@@ -269,7 +269,7 @@ Declares sidebar pages.
 | `title` | Sidebar label |
 | `icon` | Lucide icon name |
 | `order` | Optional sort order |
-| `url` | Optional page path relative to the extension root, such as `embed.js`, `dist/embed.js`, or `index.html` |
+| `url` | Optional page path relative to the extension root, such as `embed.js`, `dist/embed.js`, or `index.html`. `.js` files load as embeds and `.html` files as sandboxed pages without Sigma APIs or network (see [API Reference](API-Reference#sigmasidebar)) |
 | `shortcutCommandId` | Optional command ID to activate the sidebar page via a keyboard shortcut |
 
 ### `contributes.toolbar`

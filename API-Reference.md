@@ -104,7 +104,7 @@ Sidebar page fields:
 | `title` | Sidebar label |
 | `icon` | Lucide icon name |
 | `order` | Optional sort order |
-| `url` | Optional page path relative to the extension root, typically used by iframe-based pages |
+| `url` | Optional. A `.js` path relative to the extension root (for example `dist/embed.js`) loads as an embed that exports `mount(container, context)` and reaches Sigma APIs through the embed bridge. An `.html` path renders in a sandboxed iframe with an opaque origin: its inline scripts and styles run, but it has no Sigma APIs, no access to the app, and no network. An `https://` or `http://` URL loads that website in a sandboxed iframe; the app's own origin and `*.localhost` hosts are refused |
 
 ### `sigma.toolbar`
 
@@ -418,12 +418,12 @@ Exposes platform and path helpers.
 
 ### `sigma.path`
 
-Pure string utilities for parsing file paths. These do not require platform calls and work identically on all platforms by normalizing separators internally.
+Pure string utilities for parsing file paths. These do not require platform calls and work identically on all platforms by normalizing separators internally. The Unix root behaves like Node's `path.posix`.
 
 | Method | Returns | Notes |
 |--------|---------|-------|
-| `dirname(filePath)` | `string` | Parent directory path |
-| `basename(filePath, suffix?)` | `string` | File name with optional suffix removal |
+| `dirname(filePath)` | `string` | Parent directory path. Unix root (`/`) returns `/`. Windows drive roots (`C:/`, `C:`) return `.` |
+| `basename(filePath, suffix?)` | `string` | File name with optional suffix removal. Unix root and Windows drive roots return `''` |
 | `extname(filePath)` | `string` | File extension including the dot |
 
 ### `sigma.i18n`
@@ -464,6 +464,8 @@ sigma.i18n.mergeMessages({
 ## Runtime Model
 
 Current app builds load API extensions in an isolated worker and load extension page embeds in a sandboxed iframe bridge. Use Sigma APIs instead of direct browser globals for clipboard, storage, dialogs, and app integration.
+
+Starting with SFM 2.3.0, neither the worker nor an embed has direct network access: `fetch`, `XMLHttpRequest`, WebSocket and remote scripts are blocked. Use `sigma.http.request()` with a declared `http` permission instead. Embeds can still load remote images, fonts and stylesheets. `.html` sidebar pages run in an opaque-origin sandbox without network access.
 
 ### Extension API version
 
